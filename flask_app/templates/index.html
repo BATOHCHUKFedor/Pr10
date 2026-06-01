@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Beauty Reviews</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; background: #f0f2f5; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { background: #6c5ce7; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        input, textarea, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        nav { background: #6c5ce7; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        nav a { color: white; margin-right: 20px; text-decoration: none; }
+        #result { padding: 15px; margin-top: 10px; border-radius: 5px; display: none; }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="/">Главная</a>
+        <a href="/stats">Статистика</a>
+        <a href="/recommendations">Рекомендации</a>
+    </nav>
+
+    <div class="card">
+        <h2>Оставить отзыв</h2>
+        <form id="reviewForm">
+            <input type="text" id="product" placeholder="Название товара" required>
+            <textarea id="text" rows="4" placeholder="Текст отзыва..."></textarea>
+            <select id="rating">
+                <option value="5">5 - Отлично</option>
+                <option value="4">4 - Хорошо</option>
+                <option value="3">3 - Нормально</option>
+                <option value="2">2 - Плохо</option>
+                <option value="1">1 - Ужасно</option>
+            </select>
+            <button type="submit" class="btn">Анализировать</button>
+        </form>
+        <div id="result"></div>
+    </div>
+
+    <div class="card">
+        <h3>Рекомендации для вас</h3>
+        <ul>
+            {% for r in recommendations %}
+            <li>{{ r }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script>
+        document.getElementById('reviewForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const res = await fetch('/analyze', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    text: document.getElementById('text').value,
+                    rating: document.getElementById('rating').value,
+                    product: document.getElementById('product').value
+                })
+            });
+            const data = await res.json();
+            const div = document.getElementById('result');
+            div.style.display = 'block';
+            div.style.background = data.sentiment === 'позитивный' ? '#d4edda' : '#f8d7da';
+            div.innerHTML = `<b>${data.sentiment.toUpperCase()}</b> (уверенность: ${data.confidence}%)`;
+        };
+    </script>
+</body>
+</html>
